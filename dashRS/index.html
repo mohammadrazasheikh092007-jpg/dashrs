@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DashRS – Mohammad Raza Salim Sheikh</title>
+<meta name="description" content="DashRS - Premium Career Control Panel & Portfolio Dashboard"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;--bg2:#0d1225;--bg3:#111827;--surface:rgba(15,23,42,.55);--surface2:rgba(15,23,42,.35);
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--text4:#475569;
+  --violet:#8b5cf6;--violet2:#7c3aed;--violet3:#6d28d9;--violet-glow:rgba(139,92,246,.15);
+  --pink:#ec4899;--emerald:#10b981;--blue:#3b82f6;--amber:#f59e0b;--orange:#f97316;--cyan:#06b6d4;
+  --red:#ef4444;--teal:#14b8a6;
+  --radius:16px;--radius-sm:12px;--radius-xs:8px;
+  --shadow:0 8px 32px rgba(0,0,0,.4);--shadow-sm:0 4px 16px rgba(0,0,0,.2);
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+  --font:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+}
+html.light{
+  --bg:#f1f5f9;--bg2:#ffffff;--bg3:#f8fafc;--surface:rgba(255,255,255,.65);--surface2:rgba(255,255,255,.35);
+  --border:rgba(0,0,0,.06);--border2:rgba(0,0,0,.1);
+  --text:#0f172a;--text2:#475569;--text3:#94a3b8;--text4:#cbd5e1;
+  --shadow:0 8px 32px rgba(31,38,135,.06);--shadow-sm:0 4px 16px rgba(31,38,135,.04);
+  --violet-glow:rgba(139,92,246,.08);
+}
+html{height:100%;scrollbar-width:thin;scrollbar-color:rgba(139,92,246,.3) transparent}
+body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;transition:background .5s,color .5s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(139,92,246,.25);border-radius:99px}
+a{color:inherit;text-decoration:none}button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-xs);padding:10px 14px;font-size:12px;outline:none;transition:border .2s;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--violet)}
+textarea{resize:none}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-lg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* LAYOUT */
+.app{display:flex;height:100vh}
+.sidebar{display:flex;flex-direction:column;width:260px;height:100vh;position:sticky;top:0;z-index:40;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg2);backdrop-filter:blur(24px);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.sidebar.collapsed{width:72px}
+.sidebar.collapsed .nav-label,.sidebar.collapsed .sb-brand,.sidebar.collapsed .col-text,.sidebar.collapsed .sb-prof-info{display:none}
+.sb-header{height:72px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--border);gap:12px}
+.sb-logo{height:40px;width:40px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 8px 24px rgba(139,92,246,.25)}
+.sb-brand{font-weight:800;font-size:22px;background:linear-gradient(135deg,var(--violet),var(--pink),#6366f1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 200%;animation:grad 8s ease infinite}
+@keyframes grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.sb-profile{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--border)}
+.sb-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(139,92,246,.2)}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-prof-info{min-width:0}
+.sb-prof-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-prof-role{font-size:10px;color:var(--text3)}
+.sb-nav{flex:1;padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.nav-btn{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--text3);transition:var(--transition);position:relative;overflow:hidden;width:100%;text-align:left}
+.nav-btn:hover{background:var(--violet-glow);color:var(--text)}
+.nav-btn.active{background:linear-gradient(135deg,var(--violet2),var(--violet3));color:#fff;box-shadow:0 8px 24px rgba(124,58,237,.3);font-weight:600}
+.nav-count{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(139,92,246,.15);color:var(--violet)}
+.nav-btn.active .nav-count{background:rgba(255,255,255,.2);color:#fff}
+.sb-footer{padding:10px;border-top:1px solid var(--border)}
+.col-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text3);font-size:13px;font-weight:500;width:100%;transition:var(--transition)}
+.col-btn:hover{background:var(--surface2)}
+
+.main-pane{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 24px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-bc{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.topbar-bc span{color:var(--violet)}
+.topbar-title{font-size:18px;font-weight:700;margin-top:-2px;letter-spacing:-.02em}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.tb-btn{padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text3);transition:var(--transition);display:flex;align-items:center;justify-content:center}
+.tb-btn:hover{color:var(--violet);border-color:var(--violet)}
+.tb-divider{width:1px;height:20px;background:var(--border2)}
+.tb-profile{display:flex;align-items:center;gap:10px;cursor:pointer}
+.tb-avatar{height:36px;width:36px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(139,92,246,.2);overflow:hidden;flex-shrink:0}
+.tb-avatar img{width:100%;height:100%;object-fit:cover}
+.tb-info{line-height:1.2}
+.tb-name{font-size:12px;font-weight:600}
+.tb-role{font-size:10px;color:var(--text3)}
+.mob-btn{display:none;padding:8px;border-radius:var(--radius-sm);color:var(--text3)}
+.content{flex:1;overflow-y:auto;padding:28px 24px 60px;scroll-behavior:smooth}
+
+/* COMPONENTS */
+.glass{background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:var(--transition)}
+.glass:hover{box-shadow:var(--shadow)}
+.card{padding:24px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-v{background:rgba(139,92,246,.1);color:var(--violet)}
+.badge-e{background:rgba(16,185,129,.1);color:var(--emerald)}
+.badge-b{background:rgba(59,130,246,.1);color:var(--blue)}
+.badge-a{background:rgba(245,158,11,.1);color:var(--amber)}
+.badge-p{background:rgba(236,72,153,.1);color:var(--pink)}
+.badge-ongoing{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2)}
+.badge-completed{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.2)}
+.badge-planned{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--violet),var(--violet3));color:#fff;font-weight:600;font-size:12px;box-shadow:0 8px 24px rgba(139,92,246,.25);transition:var(--transition)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(139,92,246,.35)}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text3);font-weight:500;font-size:12px;transition:var(--transition)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.section-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.section-title{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.section-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.del-btn{opacity:0;padding:4px;color:var(--text3);transition:var(--transition);border-radius:6px;flex-shrink:0}
+.del-btn:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.group:hover .del-btn,.group:hover .del-btn-always{opacity:1}
+.page{display:none}.page.active{display:block;animation:pageIn .35s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:36px;background:linear-gradient(135deg,#1e1b4b,#312e81,#1e1b4b);color:#fff;box-shadow:0 24px 48px rgba(30,27,75,.3)}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(60px);animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.05)}}
+.hero-orb.o1{width:300px;height:300px;top:-80px;right:-80px;background:rgba(139,92,246,.15)}
+.hero-orb.o2{width:300px;height:300px;bottom:-80px;left:15%;background:rgba(236,72,153,.1);animation-delay:-3s}
+.hero-content{position:relative;z-index:1;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.hero-left{max-width:600px;display:flex;flex-direction:column;gap:12px}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:rgba(196,181,253,1);width:fit-content}
+.hero-name{font-size:clamp(28px,5vw,38px);font-weight:900;letter-spacing:-.04em;line-height:1.15}
+.hero-desc{font-size:13px;color:rgba(203,213,225,.8);line-height:1.7;max-width:480px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:rgba(148,163,184,.8)}
+.hero-meta span{display:flex;align-items:center;gap:5px}
+.hero-links{display:flex;flex-direction:column;gap:10px;flex-shrink:0;margin-top:4px}
+.hero-link{padding:10px 20px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;transition:var(--transition);text-align:center;justify-content:center}
+.hero-link.solid{background:#fff;color:#0f172a}
+.hero-link.solid:hover{background:#e2e8f0}
+.hero-link.outline{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff}
+.hero-link.outline:hover{background:rgba(255,255,255,.15)}
+.hero-avatar{width:110px;height:110px;border-radius:24px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:900;flex-shrink:0;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.15)}
+.hero-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* PROFILE PHOTO */
+.profile-photo-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.profile-photo{width:120px;height:120px;border-radius:24px;background:linear-gradient(135deg,var(--violet),#a855f7,var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:900;overflow:hidden;box-shadow:0 16px 32px rgba(139,92,246,.3);cursor:pointer;transition:var(--transition)}
+.profile-photo:hover{transform:scale(1.03);box-shadow:0 20px 40px rgba(139,92,246,.35)}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.photo-upload-hint{position:absolute;inset:0;border-radius:24px;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity .2s;color:#fff;font-size:10px;font-weight:600;cursor:pointer}
+.profile-photo-wrap:hover .photo-upload-hint{opacity:1}
+
+/* STATS */
+.stat-card{padding:20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.stat-card .stat-val{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.stat-card .stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.stat-icon{height:40px;width:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.chart-labels{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--text3);padding-top:12px}
+
+/* PROJ */
+.proj-card{display:flex;flex-direction:column;overflow:hidden;position:relative}
+.proj-banner{height:80px;padding:16px;display:flex;align-items:center;justify-content:space-between;position:relative}
+.proj-banner::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.1)}
+.proj-banner>*{position:relative;z-index:1}
+.proj-body{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1}
+.proj-title{font-size:15px;font-weight:700;letter-spacing:-.02em;transition:color .2s}
+.proj-card:hover .proj-title{color:var(--violet)}
+.proj-desc{font-size:11px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.proj-tech{display:flex;flex-wrap:wrap;gap:4px}
+.proj-tech span{padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;background:var(--surface2);color:var(--text3)}
+.proj-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);font-size:11px}
+.proj-footer a{display:flex;align-items:center;gap:4px;font-weight:500;transition:color .2s}
+.proj-footer a:hover{color:var(--violet)}
+
+/* FILTER */
+.filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px}
+.search-wrap{position:relative;width:100%;max-width:280px}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);width:16px;height:16px}
+.search-wrap input{padding-left:36px}
+.filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.filter-tab{padding:7px 16px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;color:var(--text3);transition:var(--transition)}
+.filter-tab:hover{background:var(--surface2)}
+.filter-tab.active{background:linear-gradient(135deg,var(--violet),var(--violet3));color:#fff;box-shadow:0 4px 16px rgba(139,92,246,.25)}
+
+/* SKILL */
+.skill-group{padding:24px}
+.skill-cat-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.skill-dot{width:8px;height:8px;border-radius:50%}
+.skill-item{margin-bottom:14px}
+.skill-item:last-child{margin-bottom:0}
+.skill-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.skill-name{font-size:12px;font-weight:500}
+.skill-pct{font-size:10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.skill-bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.skill-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* CERT */
+.cert-card{overflow:hidden}
+.cert-top{padding:20px;display:flex;align-items:start;gap:14px}
+.cert-icon-wrap{height:40px;width:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;background:linear-gradient(135deg,var(--amber),var(--orange));box-shadow:0 6px 16px rgba(245,158,11,.2)}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-size:13px;font-weight:600;line-height:1.4}
+.cert-org{font-size:11px;color:var(--text3);margin-top:2px}
+.cert-photo{width:100%;aspect-ratio:16/10;overflow:hidden;cursor:pointer;position:relative}
+.cert-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.cert-photo:hover img{transform:scale(1.05)}
+.cert-photo-placeholder{width:100%;padding:20px;border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text3);font-size:11px;cursor:pointer;transition:var(--transition)}
+.cert-photo-placeholder:hover{background:var(--violet-glow);color:var(--violet)}
+
+/* ACHV */
+.achv-card{overflow:hidden}
+.achv-bar{height:4px}
+.achv-body{padding:20px}
+.achv-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--violet)}
+.achv-title{font-size:15px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.achv-desc{font-size:11px;color:var(--text2);margin-top:8px;line-height:1.6}
+.achv-date{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:600;color:var(--text3);background:var(--surface2)}
+
+/* EDU */
+.edu-timeline{position:relative;padding-left:36px}
+.edu-timeline::before{content:'';position:absolute;left:15px;top:8px;bottom:8px;width:2px;border-radius:99px;background:linear-gradient(to bottom,var(--violet),var(--pink))}
+.edu-item{position:relative;padding-bottom:28px}
+.edu-item:last-child{padding-bottom:0}
+.edu-dot{position:absolute;left:-28px;top:4px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg);background:var(--violet);box-shadow:0 0 12px rgba(139,92,246,.3);transition:transform .2s}
+.edu-item:hover .edu-dot{transform:scale(1.3)}
+.edu-card{padding:20px}
+.edu-period{font-size:10px;font-weight:700;color:var(--violet)}
+.edu-degree{font-size:15px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.edu-inst{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* TASK BOARD */
+.task-col{flex:1;min-width:240px}
+.task-col-header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px 12px 0 0;font-size:13px;font-weight:700}
+.task-col-body{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100px;background:var(--surface2)}
+.task-item{padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);cursor:default;transition:var(--transition)}
+.task-item:hover{border-color:rgba(139,92,246,.2);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.task-item-title{font-size:13px;font-weight:600}
+.task-item-desc{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5}
+
+/* ANALYTICS */
+.analytics-stat{padding:20px;display:flex;align-items:center;justify-content:space-between}
+.analytics-val{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.analytics-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.analytics-icon{height:44px;width:44px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.ref-bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.ref-fill{height:100%;border-radius:99px}
+.ref-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.ref-head span:last-child{color:var(--text3)}
+
+/* SETTINGS */
+.setting-group{padding:24px}
+.setting-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+
+/* QUOTE */
+.quote-card{padding:20px;display:flex;align-items:start;gap:16px}
+.quote-icon{height:40px;width:40px;border-radius:14px;background:linear-gradient(135deg,var(--amber),var(--orange));display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 16px rgba(245,158,11,.2)}
+.quote-text{font-size:13px;font-style:italic;color:var(--text2);line-height:1.6}
+.quote-author{font-size:11px;color:var(--text3);margin-top:6px}
+
+/* IMAGE VIEWER */
+.img-viewer{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;cursor:pointer}
+.img-viewer.show{display:flex}
+.img-viewer img{max-width:90vw;max-height:90vh;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:fadeIn .2s ease}
+.modal-box{position:relative;z-index:1;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 24px 48px rgba(0,0,0,.5);animation:zoomIn .25s cubic-bezier(.21,1.02,.73,1)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close{padding:6px;border-radius:8px;color:var(--text3);transition:var(--transition)}
+.modal-close:hover{background:var(--surface2);color:var(--text)}
+.modal-form{display:flex;flex-direction:column;gap:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:16px;border-top:1px solid var(--border);margin-top:4px}
+
+/* PHOTO UPLOAD IN MODAL */
+.photo-drop{border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:var(--transition);min-height:120px;position:relative;overflow:hidden}
+.photo-drop:hover{border-color:var(--violet);background:var(--violet-glow)}
+.photo-drop img{max-height:120px;border-radius:8px;object-fit:contain}
+.photo-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:8px;padding:12px 20px;border-radius:16px;font-size:12px;font-weight:600;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.3);animation:toastIn .4s cubic-bezier(.21,1.02,.73,1) forwards}
+.toast.show{display:flex}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* MOBILE */
+.mob-backdrop{display:none;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.mob-backdrop.show{display:block}
+@media(max-width:1023px){
+  .sidebar{display:none;position:fixed;inset:0;width:280px;z-index:50;box-shadow:0 0 60px rgba(0,0,0,.5)}
+  .sidebar.mob-open{display:flex}
+  .mob-btn{display:flex}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .hero-content{flex-direction:column}
+  .hero-links{flex-direction:row;flex-wrap:wrap}
+  .form-grid{grid-template-columns:1fr}
+  .tb-info{display:none}
+  .topbar-bc,.topbar-title{display:none}
+  .filter-bar{flex-direction:column;align-items:stretch}
+  .search-wrap{max-width:100%!important}
+  .task-board{flex-direction:column!important}
+  .resp-2col{grid-template-columns:1fr!important}
+}
+@media(min-width:768px)and(max-width:1023px){
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="mobBackdrop" class="mob-backdrop" onclick="toggleMobile(false)"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo"><svg class="icon-lg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <span class="sb-brand">DashRS</span>
+  </div>
+  <div class="sb-profile" id="sbProfile"></div>
+  <nav class="sb-nav" id="sidebarNav"></nav>
+  <div class="sb-footer">
+    <button class="col-btn" onclick="toggleCollapse()">
+      <svg id="colIcon" class="icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span class="col-text">Collapse</span>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-pane">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mob-btn" onclick="toggleMobile(true)"><svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div><div class="topbar-bc">Pages / <span id="breadcrumb">Dashboard</span></div><div class="topbar-title" id="pageTitle">Dashboard</div></div>
+    </div>
+    <div class="topbar-right">
+      <a href="https://github.com/WorkWithMohammad" target="_blank" class="tb-btn" style="background: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);" title="GitHub"><svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+      <a href="https://www.linkedin.com/in/mohammad-raza-salim-sheikh-7b5917373" target="_blank" class="tb-btn" style="background: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);" title="LinkedIn"><svg class="icon" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+      <button class="tb-btn" onclick="toggleTheme()" title="Toggle theme"><svg id="themeIcon" class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <div class="tb-divider"></div>
+      <div class="tb-profile" onclick="navigate('settings')">
+        <div class="tb-avatar" id="tbAvatar">RS</div>
+        <div class="tb-info"><div class="tb-name" id="hdrName">Raza Sheikh</div><div class="tb-role">Full-Stack Developer</div></div>
+      </div>
+    </div>
+  </header>
+  <main class="content" id="contentArea"></main>
+</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="toastMsg">Saved!</span></div>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay">
+  <div class="modal-bg" onclick="closeModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header"><span class="modal-title" id="modalTitle"></span><button class="modal-close" onclick="closeModal()"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <form id="modalForm" class="modal-form" onsubmit="submitModal(event)"></form>
+  </div>
+</div>
+
+<!-- IMAGE VIEWER -->
+<div id="imgViewer" class="img-viewer" onclick="this.classList.remove('show')"><img id="imgViewerSrc" src="" alt=""/></div>
+
+<!-- HIDDEN FILE INPUTS -->
+<input type="file" id="profilePhotoInput" accept="image/*" style="display:none" onchange="handleProfilePhoto(event)"/>
+<input type="file" id="certPhotoInput" accept="image/*" style="display:none" onchange="handleCertPhotoUpload(event)"/>
+
+<script>
+// ═══════════════ ICONS ═══════════════
+const I={
+  dashboard:'<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  profile:'<svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  projects:'<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  skills:'<svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  certs:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+  achievements:'<svg class="icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 7 7"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 17 7"/><path d="M4 22h16"/><path d="M10 22V8h4v14"/><path d="M12 2v2"/></svg>',
+  education:'<svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+  taskboard:'<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>',
+  analytics:'<svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  settings:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  learning:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
+};
+const Ii={
+  plus:'<svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  trash:'<svg class="icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  x:'<svg class="icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  folder:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+  github:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+  extlink:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  search:'<svg class="icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  mappin:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  mail:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+  calendar:'<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  sparkle:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>',
+  quote:'<svg class="icon" viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>',
+  save:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  reset:'<svg class="icon-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+  trendup:'<svg class="icon-sm" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  camera:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  image:'<svg class="icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  upload:'<svg class="icon" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>',
+  users:'<svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  clock:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  globe:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  database:'<svg class="icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  check:'<svg class="icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  circle:'<svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
+  phone:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  linkedin:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
+  edit:'<svg class="icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+};
+
+// ═══════════════ DATA ═══════════════
+const DEFAULTS={
+  profile:{name:'Mohammad Raza Salim Sheikh',bio:'Full-Stack Developer, AI Engineer & Cybersecurity Professional',email:'razasheikh092007@gmail.com',location:'Gondia, Maharashtra, India',photo:'',phone:'7249516679'},
+  projects:[
+    {id:1,title:'DashRS Dashboard',cat:'Fullstack',desc:'Personal career dashboard with glassmorphism layout. Tracks education, certifications, and analytics.',tech:['React','Tailwind CSS','Node.js','MongoDB'],gh:'https://github.com/WorkWithMohammad',live:'#',color:'#8b5cf6',status:'Ongoing'},
+    {id:2,title:'Portfolio Website',cat:'Frontend',desc:'Modern dark UI portfolio showcasing career milestones, certifications, and project repositories.',tech:['React','Framer Motion','CSS3'],gh:'https://github.com/WorkWithMohammad',live:'#',color:'#10b981',status:'Ongoing'},
+    {id:3,title:'IoT Sensor Nodes',cat:'Open Source',desc:'Embedded microcontrollers and internet-connected nodes for environment monitoring.',tech:['IoT','C++','ESP32'],gh:'https://github.com/WorkWithMohammad',live:'#',color:'#3b82f6',status:'Completed'},
+    {id:4,title:'Web Dev Catalog',cat:'Frontend',desc:'Collection of responsive landing pages, interface utilities, and interactive web components.',tech:['HTML5','CSS3','JavaScript'],gh:'https://github.com/WorkWithMohammad',live:'#',color:'#ec4899',status:'Completed'}
+  ],
+  skills:[
+    {id:1,name:'HTML',cat:'Frontend',level:90},{id:2,name:'CSS',cat:'Frontend',level:85},{id:3,name:'JavaScript',cat:'Frontend',level:80},{id:4,name:'React',cat:'Frontend',level:75},
+    {id:5,name:'Node.js',cat:'Backend',level:70},{id:6,name:'Express.js',cat:'Backend',level:68},{id:7,name:'MongoDB',cat:'Backend',level:65},{id:8,name:'SQL',cat:'Backend',level:60},
+    {id:9,name:'Python',cat:'Languages',level:72},{id:10,name:'Java',cat:'Languages',level:55},
+    {id:11,name:'Git & GitHub',cat:'Tools',level:85},{id:12,name:'IoT',cat:'Tools',level:70},{id:13,name:'AI Tools',cat:'Tools',level:75},{id:14,name:'Prompt Engineering',cat:'Tools',level:80},{id:15,name:'Data Analytics',cat:'Tools',level:65},{id:16,name:'Cybersecurity',cat:'Tools',level:50}
+  ],
+  certs:[
+    {id:1,name:'Vista Equity Partners AI in Action',org:'Forage Virtual Experience',date:'2025',photo:''},
+    {id:2,name:'Data Analytics Certification',org:'Professional Course',date:'2025',photo:''},
+    {id:3,name:'Cybersecurity Analyst Training',org:'Security Academy',date:'2025',photo:''},
+    {id:4,name:'AI & Prompt Engineering',org:'Emerging Tech Center',date:'2025',photo:''}
+  ],
+  achievements:[
+    {id:1,title:'Hackathon Participant',desc:'Participated in national-level hackathon at NIT Nagpur. Built solutions under 24-hour constraints.',type:'Hackathon',date:'2025'},
+    {id:2,title:'Multiple Forage Certifications',desc:'Completed virtual experience programs from Fortune 500 companies covering AI, data analytics, and cybersecurity.',type:'Certification',date:'2025'}
+  ],
+  education:[
+    {id:1,degree:'B.Tech (Computer Engineering)',inst:'Suryodaya College of Engineering & Technology',period:'2025 – Present'},
+    {id:2,degree:'12th Grade (Science)',inst:'Progressive Science Junior College',period:'Completed'},
+    {id:3,degree:'10th Grade',inst:'Chitransh Academy, Gondia',period:'Completed'}
+  ],
+  learning:[
+    {id:1,title:'Two Sum',platform:'LeetCode',topic:'Arrays & Hashing',link:'https://leetcode.com/problems/two-sum/',date:'2026-06-25'},
+    {id:2,title:'Reverse Linked List',platform:'LeetCode',topic:'Linked Lists',link:'https://leetcode.com/problems/reverse-linked-list/',date:'2026-06-26'}
+  ]
+};
+const QUOTES=[
+  {q:"The best way to predict the future is to create it.",a:"Abraham Lincoln"},
+  {q:"Code is like humor. When you have to explain it, it's bad.",a:"Cory House"},
+  {q:"First, solve the problem. Then, write the code.",a:"John Johnson"},
+  {q:"The only way to do great work is to love what you do.",a:"Steve Jobs"},
+  {q:"Talk is cheap. Show me the code.",a:"Linus Torvalds"},
+  {q:"Innovation distinguishes between a leader and a follower.",a:"Steve Jobs"},
+  {q:"It does not matter how slowly you go as long as you do not stop.",a:"Confucius"}
+];
+const PAGES=[
+  {id:'dashboard',label:'Dashboard',icon:'dashboard'},
+  {id:'profile',label:'Profile',icon:'profile'},
+  {id:'projects',label:'Projects',icon:'projects'},
+  {id:'taskboard',label:'Task Board',icon:'taskboard'},
+  {id:'learning',label:'Learning Tracker',icon:'learning'},
+  {id:'skills',label:'Skills',icon:'skills'},
+  {id:'certs',label:'Certifications',icon:'certs'},
+  {id:'achievements',label:'Achievements',icon:'achievements'},
+  {id:'education',label:'Education',icon:'education'},
+  {id:'analytics',label:'Analytics',icon:'analytics'},
+  {id:'settings',label:'Settings',icon:'settings'}
+];
+const CAT_COLORS={Frontend:'#8b5cf6',Backend:'#3b82f6',Languages:'#10b981',Tools:'#f59e0b'};
+const ACHV_COLORS={Hackathon:'#8b5cf6',Certification:'#3b82f6',Competition:'#f59e0b',Award:'#10b981'};
+const PROJ_COLORS=['#8b5cf6','#10b981','#3b82f6','#ec4899','#f59e0b','#06b6d4','#ef4444'];
+const STATUS_CLS={Ongoing:'badge-ongoing',Completed:'badge-completed',Planned:'badge-planned'};
+
+// ═══════════════ STATE ═══════════════
+let S={};let currentPage='dashboard';let projFilter='All';let statusFilter='All';let collapsed=false;let editingId=null;
+function LD(k){try{const v=localStorage.getItem('dashrs_'+k);return v?JSON.parse(v):null}catch(e){return null}}
+function SV(k,v){try{localStorage.setItem('dashrs_'+k,JSON.stringify(v))}catch(e){}}
+function loadAll(){
+  S.profile=LD('profile')||{...DEFAULTS.profile};
+  if(!S.profile.phone) S.profile.phone='7249516679';
+  S.projects=LD('projects')||DEFAULTS.projects.map(x=>({...x,tech:[...x.tech]}));
+  S.projects.forEach(p=>{
+    if(p.gh && p.gh.includes('github.com/razasheikh')) {
+      p.gh = p.gh.replace('github.com/razasheikh', 'github.com/WorkWithMohammad');
+    }
+  });
+  S.skills=LD('skills')||DEFAULTS.skills.map(x=>({...x}));
+  S.certs=LD('certs')||DEFAULTS.certs.map(x=>({...x}));
+  S.achievements=LD('achievements')||DEFAULTS.achievements.map(x=>({...x}));
+  S.education=LD('education')||DEFAULTS.education.map(x=>({...x}));
+  S.learning=LD('learning')||DEFAULTS.learning.map(x=>({...x}));
+}
+function saveAll(){['profile','projects','skills','certs','achievements','education','learning'].forEach(k=>SV(k,S[k]))}
+
+// Theme
+function initTheme(){if((localStorage.getItem('dashrs_theme')||'dark')==='light')document.documentElement.classList.add('light');updateThemeIcon()}
+function toggleTheme(){document.documentElement.classList.toggle('light');localStorage.setItem('dashrs_theme',document.documentElement.classList.contains('light')?'light':'dark');updateThemeIcon()}
+function updateThemeIcon(){const el=document.getElementById('themeIcon');el.innerHTML=document.documentElement.classList.contains('light')?'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>':'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'}
+
+// Nav
+function navigate(p){currentPage=p;renderSidebar();renderPage();document.getElementById('breadcrumb').textContent=PAGES.find(x=>x.id===p)?.label||p;document.getElementById('pageTitle').textContent=PAGES.find(x=>x.id===p)?.label||p;toggleMobile(false);document.getElementById('contentArea').scrollTop=0}
+function renderSidebar(){
+  const photo=S.profile.photo;
+  document.getElementById('sbProfile').innerHTML=`
+    <div class="sb-avatar">${photo?'<img src="'+photo+'" alt=""/>':'RS'}</div>
+    <div class="sb-prof-info"><div class="sb-prof-name">${S.profile.name.split(' ').slice(0,2).join(' ')}</div><div class="sb-prof-role">Full-Stack Developer</div></div>`;
+  const counts={projects:S.projects.length,certs:S.certs.length,learning:S.learning.length};
+  document.getElementById('sidebarNav').innerHTML=PAGES.map(p=>{
+    const cnt=counts[p.id];
+    return `<button class="nav-btn ${currentPage===p.id?'active':''}" onclick="navigate('${p.id}')">${I[p.icon]}<span class="nav-label">${p.label}</span>${cnt?'<span class="nav-count">'+cnt+'</span>':''}</button>`;
+  }).join('');
+  // Update topbar avatar
+  document.getElementById('tbAvatar').innerHTML=photo?'<img src="'+photo+'" alt=""/>':'RS';
+  document.getElementById('hdrName').textContent=S.profile.name.split(' ').slice(0,2).join(' ');
+}
+function toggleCollapse(){collapsed=!collapsed;document.getElementById('sidebar').classList.toggle('collapsed',collapsed);document.getElementById('colIcon').innerHTML=collapsed?'<polyline points="9 18 15 12 9 6"/>':'<polyline points="15 18 9 12 15 6"/>'}
+function toggleMobile(s){document.getElementById('sidebar').classList.toggle('mob-open',s);document.getElementById('mobBackdrop').classList.toggle('show',s)}
+function showToast(m,bg){const t=document.getElementById('toast');t.style.background=bg||'#10b981';document.getElementById('toastMsg').textContent=m;t.classList.add('show');t.style.animation='none';t.offsetHeight;t.style.animation='';setTimeout(()=>t.classList.remove('show'),2500)}
+function viewImg(src){if(!src)return;document.getElementById('imgViewerSrc').src=src;document.getElementById('imgViewer').classList.add('show')}
+
+// ═══════════════ PROFILE PHOTO ═══════════════
+function triggerProfilePhoto(){document.getElementById('profilePhotoInput').click()}
+function handleProfilePhoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){S.profile.photo=ev.target.result;saveAll();renderSidebar();renderPage();showToast('Profile photo updated!')};
+  reader.readAsDataURL(file);e.target.value='';
+}
+
+// ═══════════════ CERT PHOTO ═══════════════
+let certPhotoTarget=null;
+function triggerCertPhoto(certId){certPhotoTarget=certId;document.getElementById('certPhotoInput').click()}
+function handleCertPhotoUpload(e){
+  const file=e.target.files[0];if(!file||!certPhotoTarget)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const cert=S.certs.find(c=>c.id===certPhotoTarget);
+    if(cert){cert.photo=ev.target.result;saveAll();renderPage();showToast('Certificate photo added!')}
+  };
+  reader.readAsDataURL(file);e.target.value='';
+}
+
+// ═══════════════ PAGE RENDER ═══════════════
+function renderPage(){
+  const a=document.getElementById('contentArea');const p=currentPage;
+  if(p==='dashboard')a.innerHTML=pgDash();
+  else if(p==='profile')a.innerHTML=pgProfile();
+  else if(p==='projects')a.innerHTML=pgProjects();
+  else if(p==='taskboard')a.innerHTML=pgTaskboard();
+  else if(p==='learning')a.innerHTML=pgLearning();
+  else if(p==='skills')a.innerHTML=pgSkills();
+  else if(p==='certs')a.innerHTML=pgCerts();
+  else if(p==='achievements')a.innerHTML=pgAchievements();
+  else if(p==='education')a.innerHTML=pgEducation();
+  else if(p==='analytics')a.innerHTML=pgAnalytics();
+  else if(p==='settings')a.innerHTML=pgSettings();
+  setTimeout(()=>{document.querySelectorAll('.skill-fill').forEach(el=>{el.style.width=el.dataset.w})},50);
+}
+
+// ──── DASHBOARD ────
+function pgDash(){
+  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];const p=S.profile;
+  const ongoing=S.projects.filter(x=>x.status==='Ongoing').length;
+  const completed=S.projects.filter(x=>x.status==='Completed').length;
+  const planned=S.projects.filter(x=>x.status==='Planned').length;
+  const avatarHTML=p.photo?'<img src="'+p.photo+'" alt=""/>':'RS';
+  return `<div style="display:flex;flex-direction:column;gap:28px">
+    <div class="hero"><div class="hero-orb o1"></div><div class="hero-orb o2"></div>
+      <div class="hero-content">
+        <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;flex:1">
+          <div class="hero-avatar" onclick="triggerProfilePhoto()" style="cursor:pointer" title="Click to upload photo">${avatarHTML}</div>
+          <div class="hero-left">
+            <div class="hero-tag">${Ii.sparkle} Full-Stack Developer · AI Engineer · Cybersecurity</div>
+            <h2 class="hero-name">${p.name}</h2>
+            <p class="hero-desc">Computer Engineering student building at the intersection of full-stack development, AI engineering, and cybersecurity.</p>
+            <div class="hero-meta"><span>${Ii.mappin} ${p.location}</span><span>${Ii.mail} ${p.email}</span><span>${Ii.phone} ${p.phone}</span><span>${Ii.calendar} DOB: April 9, 2007</span></div>
+          </div>
+        </div>
+        <div class="hero-links">
+          <a href="https://www.linkedin.com/in/mohammad-raza-salim-sheikh-7b5917373" target="_blank" class="hero-link solid">${Ii.linkedin} LinkedIn</a>
+          <a href="https://github.com/WorkWithMohammad" target="_blank" class="hero-link outline">${Ii.github} GitHub</a>
+          <a href="tel:${p.phone}" class="hero-link outline">${Ii.phone} ${p.phone}</a>
+        </div>
+      </div>
+    </div>
+    <div class="glass quote-card"><div class="quote-icon">${Ii.quote}</div><div><p class="quote-text">"${q.q}"</p><span class="quote-author">— ${q.a}</span></div></div>
+    <div class="grid grid-4">
+      <div class="glass stat-card" onclick="navigate('projects')"><div><span class="stat-label">Projects</span><div class="stat-val">${S.projects.length}</div></div><div class="stat-icon" style="background:#8b5cf6;box-shadow:0 8px 20px #8b5cf644">${I.projects}</div></div>
+      <div class="glass stat-card" onclick="navigate('taskboard')"><div><span class="stat-label">Ongoing</span><div class="stat-val" style="color:#3b82f6">${ongoing}</div></div><div class="stat-icon" style="background:#3b82f6;box-shadow:0 8px 20px #3b82f644">${Ii.circle}</div></div>
+      <div class="glass stat-card" onclick="navigate('taskboard')"><div><span class="stat-label">Completed</span><div class="stat-val" style="color:#10b981">${completed}</div></div><div class="stat-icon" style="background:#10b981;box-shadow:0 8px 20px #10b98144">${Ii.check}</div></div>
+      <div class="glass stat-card" onclick="navigate('certs')"><div><span class="stat-label">Certifications</span><div class="stat-val">${S.certs.length}</div></div><div class="stat-icon" style="background:#f59e0b;box-shadow:0 8px 20px #f59e0b44">${I.certs}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px" class="resp-2col">
+      <div class="glass card">
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:4px">🔥 Ongoing Projects</h3>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:16px">Currently in progress</p>
+        <div style="display:flex;flex-direction:column;gap:10px">${S.projects.filter(x=>x.status==='Ongoing').slice(0,4).map(pp=>`
+          <div style="padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:12px;cursor:pointer;transition:var(--transition)" onclick="navigate('projects')">
+            <div style="height:32px;width:32px;border-radius:8px;background:${pp.color};display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">${Ii.folder}</div>
+            <div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${pp.title}</div><div style="font-size:10px;color:var(--text3)">${pp.tech.slice(0,3).join(' · ')}</div></div>
+            <span class="badge badge-ongoing" style="font-size:9px">Ongoing</span>
+          </div>`).join('')||'<p style="font-size:12px;color:var(--text3);text-align:center;padding:20px">No ongoing projects</p>'}</div>
+      </div>
+      <div class="glass card">
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:4px">✅ Completed Projects</h3>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:16px">Successfully delivered</p>
+        <div style="display:flex;flex-direction:column;gap:10px">${S.projects.filter(x=>x.status==='Completed').slice(0,4).map(pp=>`
+          <div style="padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:12px;cursor:pointer;transition:var(--transition)" onclick="navigate('projects')">
+            <div style="height:32px;width:32px;border-radius:8px;background:${pp.color};display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">${Ii.folder}</div>
+            <div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${pp.title}</div><div style="font-size:10px;color:var(--text3)">${pp.tech.slice(0,3).join(' · ')}</div></div>
+            <span class="badge badge-completed" style="font-size:9px">Done</span>
+          </div>`).join('')||'<p style="font-size:12px;color:var(--text3);text-align:center;padding:20px">No completed projects</p>'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ──── PROFILE ────
+function pgProfile(){
+  const p=S.profile;const avatarHTML=p.photo?'<img src="'+p.photo+'" alt=""/>':'RS';
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="glass card" style="border-radius:24px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(139,92,246,.08);filter:blur(60px)"></div>
+      <div style="position:relative;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div class="profile-photo-wrap" onclick="triggerProfilePhoto()">
+          <div class="profile-photo">${avatarHTML}</div>
+          <div class="photo-upload-hint">${Ii.camera}<span>Change Photo</span></div>
+        </div>
+        <div style="flex:1;min-width:240px">
+          <h2 style="font-size:24px;font-weight:800;letter-spacing:-.03em">${p.name}</h2>
+          <p style="font-size:13px;color:var(--text2);margin-top:4px">${p.bio}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--text3)">
+            <span style="display:flex;align-items:center;gap:5px">${Ii.mappin} ${p.location}</span>
+            <span style="display:flex;align-items:center;gap:5px">${Ii.mail} ${p.email}</span>
+            <span style="display:flex;align-items:center;gap:5px">${Ii.phone} ${p.phone}</span>
+            <span style="display:flex;align-items:center;gap:5px">${Ii.calendar} DOB: 09 April 2007</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <span class="badge badge-v">Hindi</span><span class="badge badge-b">English</span><span class="badge badge-e">Urdu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="glass card"><h3 style="font-size:18px;font-weight:700;margin-bottom:8px">🎯 Career Goal</h3><p style="font-size:13px;color:var(--text2);line-height:1.8">Become a Full-Stack Developer, AI Engineer, and Cybersecurity Professional while building a strong portfolio and securing top internships. Currently pursuing B.Tech in Computer Engineering at Suryodaya College of Engineering & Technology (2025 – Present).</p></div>
+    <div class="glass card"><h3 style="font-size:18px;font-weight:700;margin-bottom:12px">🔗 Connect With Me</h3><div style="display:flex;flex-wrap:wrap;gap:10px"><a href="https://github.com/WorkWithMohammad" target="_blank" class="btn-ghost">${Ii.github} GitHub</a><a href="https://www.linkedin.com/in/mohammad-raza-salim-sheikh-7b5917373" target="_blank" class="btn-ghost">${Ii.linkedin} LinkedIn</a><a href="tel:${p.phone}" class="btn-ghost">${Ii.phone} ${p.phone}</a></div></div>
+  </div>`;
+}
+
+// ──── PROJECTS ────
+function pgProjects(){
+  const cats=['All',...new Set(S.projects.map(p=>p.cat))];
+  const statuses=['All','Ongoing','Completed','Planned'];
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Portfolio Manager</h2><p class="section-sub">Manage your showcase projects</p></div><button class="btn-primary" onclick="openModal('project')">${Ii.plus} Add Project</button></div>
+    <div class="glass filter-bar" style="flex-wrap:wrap;gap:12px">
+      <div class="search-wrap" style="max-width:280px">${Ii.search}<input id="projSearch" type="text" placeholder="Search projects..." oninput="renderPage()"/></div>
+      <div class="filter-tabs">${cats.map(c=>`<button class="filter-tab ${projFilter===c?'active':''}" onclick="projFilter='${c}';renderPage()">${c}</button>`).join('')}</div>
+      <div style="height:1px;width:1px"></div>
+      <div class="filter-tabs">${statuses.map(s=>`<button class="filter-tab ${statusFilter===s?'active':''}" onclick="statusFilter='${s}';renderPage()" style="${s==='Ongoing'?'border:1px solid rgba(59,130,246,.2)':s==='Completed'?'border:1px solid rgba(16,185,129,.2)':s==='Planned'?'border:1px solid rgba(245,158,11,.2)':''}">${s}</button>`).join('')}</div>
+    </div>
+    <div class="grid grid-3">${renderProjCards()}</div>
+  </div>`;
+}
+function renderProjCards(){
+  const q=(document.getElementById('projSearch')?.value||'').toLowerCase();
+  const f=S.projects.filter(p=>(projFilter==='All'||p.cat===projFilter)&&(statusFilter==='All'||p.status===statusFilter)&&(p.title.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.tech.some(t=>t.toLowerCase().includes(q))));
+  if(!f.length)return '<div class="glass card" style="grid-column:1/-1;text-align:center;padding:48px"><div style="font-size:40px;margin-bottom:12px">📁</div><h3 style="font-weight:600;color:var(--text2)">No projects found</h3></div>';
+  return f.map(p=>`
+    <article class="glass proj-card group">
+      <div class="proj-banner" style="background:linear-gradient(135deg,${p.color},${p.color}cc)">
+        <div style="display:flex;align-items:center;gap:8px"><div style="height:32px;width:32px;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff">${Ii.folder}</div><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;background:rgba(255,255,255,.15);border-radius:99px;color:#fff">${p.cat}</span></div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge ${STATUS_CLS[p.status]||'badge-v'}" style="font-size:9px;border:none;background:rgba(255,255,255,.2);color:#fff">${p.status}</span>
+          <button onclick="event.stopPropagation();delItem('projects',${p.id})" style="padding:6px;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;transition:var(--transition)" onmouseover="this.style.background='rgba(239,68,68,.8)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">${Ii.trash}</button>
+        </div>
+      </div>
+      <div class="proj-body">
+        <div><h3 class="proj-title">${p.title}</h3><p class="proj-desc">${p.desc}</p></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:10px;font-weight:600;color:var(--text3)">Status:</span>
+            <select onchange="changeStatus(${p.id},this.value)" style="padding:4px 8px;font-size:10px;border-radius:6px;width:auto">${['Ongoing','Completed','Planned'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select>
+          </div>
+          <div class="proj-tech">${p.tech.map(t=>`<span>${t}</span>`).join('')}</div>
+          <div class="proj-footer">
+            <a href="${p.gh}" target="_blank" onclick="event.stopPropagation()">${Ii.github} Source</a>
+            <a href="${p.live}" style="color:var(--violet);font-weight:600" onclick="event.stopPropagation()">Live ${Ii.extlink}</a>
+          </div>
+        </div>
+      </div>
+    </article>`).join('');
+}
+function changeStatus(id,status){const p=S.projects.find(x=>x.id===id);if(p){p.status=status;saveAll();renderPage();showToast('Status updated to '+status)}}
+
+// ──── TASK BOARD ────
+function pgTaskboard(){
+  const cols=[
+    {label:'🔵 Planned',status:'Planned',color:'#f59e0b',bg:'rgba(245,158,11,.08)',border:'rgba(245,158,11,.2)'},
+    {label:'🔄 Ongoing',status:'Ongoing',color:'#3b82f6',bg:'rgba(59,130,246,.08)',border:'rgba(59,130,246,.2)'},
+    {label:'✅ Completed',status:'Completed',color:'#10b981',bg:'rgba(16,185,129,.08)',border:'rgba(16,185,129,.2)'}
+  ];
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Task Board</h2><p class="section-sub">Track your ongoing, planned, and completed work</p></div><button class="btn-primary" onclick="openModal('project')">${Ii.plus} Add Project</button></div>
+    <div style="display:flex;gap:20px;overflow-x:auto;padding-bottom:8px" class="task-board">${cols.map(c=>{
+      const items=S.projects.filter(p=>p.status===c.status);
+      return `<div class="task-col">
+        <div class="task-col-header" style="background:${c.bg};border:1px solid ${c.border};color:${c.color}">${c.label} <span style="margin-left:auto;font-size:11px;opacity:.7">${items.length}</span></div>
+        <div class="task-col-body" style="border-color:${c.border}">
+          ${items.map(p=>`
+            <div class="task-item group">
+              <div style="display:flex;align-items:start;justify-content:space-between;gap:8px">
+                <div>
+                  <div class="task-item-title">${p.title}</div>
+                  <div class="task-item-desc">${p.desc}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${p.tech.map(t=>`<span style="padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;background:var(--surface);color:var(--text3)">${t}</span>`).join('')}</div>
+                  <div style="margin-top:8px;display:flex;gap:4px">
+                    ${c.status!=='Completed'?`<button class="btn-ghost" style="padding:4px 10px;font-size:10px" onclick="changeStatus(${p.id},'Completed')">✅ Complete</button>`:''}
+                    ${c.status==='Planned'?`<button class="btn-ghost" style="padding:4px 10px;font-size:10px" onclick="changeStatus(${p.id},'Ongoing')">▶ Start</button>`:''}
+                    ${c.status==='Completed'?`<button class="btn-ghost" style="padding:4px 10px;font-size:10px" onclick="changeStatus(${p.id},'Ongoing')">🔄 Reopen</button>`:''}
+                  </div>
+                </div>
+                <button class="del-btn" onclick="delItem('projects',${p.id})">${Ii.trash}</button>
+              </div>
+            </div>`).join('')||`<div style="text-align:center;padding:24px;color:var(--text3);font-size:12px">No ${c.status.toLowerCase()} projects</div>`}
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+// ──── LEARNING TRACKER ────
+let learnFilter='All';
+function pgLearning(){
+  const platforms=['All','LeetCode','HackerRank','GeeksforGeeks','Codeforces','Coursera','Other'];
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header">
+      <div><h2 class="section-title">Learning & Solved Tasks</h2><p class="section-sub">Track completed tasks on LeetCode, HackerRank, GeeksforGeeks, and Coursera goals</p></div>
+      <button class="btn-primary" onclick="openModal('learning')">${Ii.plus} Add Solved Task / Goal</button>
+    </div>
+    <div class="glass filter-bar" style="flex-wrap:wrap;gap:12px">
+      <div class="search-wrap" style="max-width:280px">${Ii.search}<input id="learnSearch" type="text" placeholder="Search tasks..." oninput="renderPage()"/></div>
+      <div class="filter-tabs">${platforms.map(p=>`<button class="filter-tab ${learnFilter===p?'active':''}" onclick="learnFilter='${p}';renderPage()">${p}</button>`).join('')}</div>
+    </div>
+    <div class="grid grid-3">${renderLearningCards()}</div>
+  </div>`;
+}
+function renderLearningCards(){
+  const q=(document.getElementById('learnSearch')?.value||'').toLowerCase();
+  const f=S.learning.filter(l=>(learnFilter==='All'||l.platform===learnFilter)&&(l.title.toLowerCase().includes(q)||l.platform.toLowerCase().includes(q)||l.topic.toLowerCase().includes(q)));
+  if(!f.length)return '<div class="glass card" style="grid-column:1/-1;text-align:center;padding:48px"><div style="font-size:40px;margin-bottom:12px">📚</div><h3 style="font-weight:600;color:var(--text2)">No solved tasks found</h3></div>';
+  const colors={
+    LeetCode:'linear-gradient(135deg, #f59e0b, #eab308)',
+    HackerRank:'linear-gradient(135deg, #10b981, #059669)',
+    GeeksforGeeks:'linear-gradient(135deg, #0f766e, #134e4a)',
+    Codeforces:'linear-gradient(135deg, #ef4444, #b91c1c)',
+    Coursera:'linear-gradient(135deg, #1d4ed8, #1e40af)',
+    Other:'linear-gradient(135deg, #6b7280, #4b5563)'
+  };
+  return f.map(l=>`
+    <div class="glass card group" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative">
+      <div style="display:flex;align-items:start;justify-content:space-between;gap:12px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+            <span class="badge" style="background:${colors[l.platform]||colors.Other};color:#fff;font-size:9px;border:none;padding:2px 8px">${l.platform}</span>
+            <span class="badge badge-v" style="font-size:9px;border:none">${l.topic}</span>
+          </div>
+          <h4 style="font-size:14px;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l.title}">${l.title}</h4>
+          <p style="font-size:10px;color:var(--text3);margin-top:4px">${l.date}</p>
+        </div>
+        <button class="del-btn" onclick="delItem('learning',${l.id})">${Ii.trash}</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;border-top:1px solid var(--border);padding-top:10px">
+        ${l.link && l.link !== '#' ? `<a href="${l.link}" target="_blank" style="font-size:11px;font-weight:600;color:var(--violet);display:flex;align-items:center;gap:4px">View Solution ${Ii.extlink}</a>` : `<span style="font-size:11px;color:var(--text3)">Goal Achieved ✓</span>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ──── SKILLS ────
+function pgSkills(){
+  const cats=[...new Set(S.skills.map(s=>s.cat))];
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Skills & Expertise</h2><p class="section-sub">Your technical proficiencies with levels</p></div><button class="btn-primary" onclick="openModal('skill')">${Ii.plus} Add Skill</button></div>
+    <div class="grid grid-2">${cats.map(cat=>{
+      const c=CAT_COLORS[cat]||'#8b5cf6';
+      return `<div class="glass skill-group"><h3 class="skill-cat-title"><span class="skill-dot" style="background:${c}"></span>${cat}</h3><div>${S.skills.filter(s=>s.cat===cat).map(s=>`
+        <div class="skill-item group"><div class="skill-head"><span class="skill-name">${s.name}</span><span class="skill-pct" style="color:${c}">${s.level}% <button class="del-btn" onclick="openModal('skill',${s.id})" title="Edit Skill" style="margin-left:4px">${Ii.edit}</button><button class="del-btn" onclick="delItem('skills',${s.id})" title="Delete Skill">${Ii.x}</button></span></div><div class="skill-bar"><div class="skill-fill" data-w="${s.level}%" style="width:0;background:${c}"></div></div></div>`).join('')}</div></div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+// ──── CERTS ────
+function pgCerts(){
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Certifications</h2><p class="section-sub">Professional credentials & programs — upload certificate photos!</p></div><button class="btn-primary" onclick="openModal('cert')">${Ii.plus} Add Certificate</button></div>
+    <div class="grid grid-3">${S.certs.map(c=>`
+      <div class="glass cert-card group">
+        ${c.photo?`<div class="cert-photo" onclick="viewImg('${c.photo.replace(/'/g,"\\'")}')"><img src="${c.photo}" alt="${c.name}"/></div>`:`<div class="cert-photo-placeholder" onclick="triggerCertPhoto(${c.id})">${Ii.image}<span>Click to add certificate photo</span></div>`}
+        <div class="cert-top">
+          <div class="cert-icon-wrap">${I.certs}</div>
+          <div class="cert-info">
+            <h4 class="cert-name">${c.name}</h4>
+            <p class="cert-org">${c.org}</p>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap">
+              <span class="badge badge-v">${c.date}</span>
+              ${c.photo?`<button class="btn-ghost" style="padding:3px 8px;font-size:10px" onclick="triggerCertPhoto(${c.id})">${Ii.camera} Replace</button>`:''}
+            </div>
+          </div>
+          <button class="del-btn" onclick="delItem('certs',${c.id})">${Ii.trash}</button>
+        </div>
+      </div>`).join('')||'<div class="glass card" style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)">No certifications yet</div>'}</div>
+  </div>`;
+}
+
+// ──── ACHIEVEMENTS ────
+function pgAchievements(){
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Achievements</h2><p class="section-sub">Hackathons, competitions & awards</p></div><button class="btn-primary" onclick="openModal('achievement')">${Ii.plus} Add Achievement</button></div>
+    <div class="grid grid-3">${S.achievements.map(a=>`
+      <div class="glass achv-card group"><div class="achv-bar" style="background:linear-gradient(90deg,${ACHV_COLORS[a.type]||'#8b5cf6'},${(ACHV_COLORS[a.type]||'#8b5cf6')}88)"></div><div class="achv-body"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><span class="achv-type">${a.type}</span><h4 class="achv-title">${a.title}</h4><p class="achv-desc">${a.desc}</p><span class="achv-date">${a.date}</span></div><button class="del-btn" onclick="delItem('achievements',${a.id})">${Ii.trash}</button></div></div></div>`).join('')||'<div class="glass card" style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)">No achievements yet</div>'}</div>
+  </div>`;
+}
+
+// ──── EDUCATION ────
+function pgEducation(){
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <div class="section-header"><div><h2 class="section-title">Education Timeline</h2><p class="section-sub">Academic background & degrees</p></div><button class="btn-primary" onclick="openModal('edu')">${Ii.plus} Add Entry</button></div>
+    <div class="edu-timeline">${S.education.map(e=>`
+      <div class="edu-item group"><div class="edu-dot"></div><div class="glass edu-card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><span class="edu-period">${e.period}</span><h4 class="edu-degree">${e.degree}</h4><p class="edu-inst">${e.inst}</p></div><button class="del-btn" onclick="delItem('education',${e.id})">${Ii.trash}</button></div></div></div>`).join('')||'<p style="text-align:center;color:var(--text3);padding:40px">No education entries yet</p>'}</div>
+  </div>`;
+}
+
+// ──── ANALYTICS ────
+function pgAnalytics(){
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <h2 class="section-title">Analytics Hub</h2>
+    <div class="grid grid-4">
+      ${[{l:'Unique Visitors',v:'1,482',b:'+18.4%',c:'rgba(139,92,246,.1)',tc:'#8b5cf6',i:I.profile},{l:'Avg. Session',v:'4m 12s',b:'+8.1%',c:'rgba(59,130,246,.1)',tc:'#3b82f6',i:Ii.circle},{l:'Bounce Rate',v:'38.4%',b:'-3.2%',c:'rgba(16,185,129,.1)',tc:'#10b981',i:Ii.trendup},{l:'Top Region',v:'India',b:'54%',c:'rgba(245,158,11,.1)',tc:'#f59e0b',i:Ii.globe}].map(s=>`
+        <div class="glass analytics-stat"><div><span class="analytics-label">${s.l}</span><div class="analytics-val">${s.v}</div><span class="badge badge-e">${s.b}</span></div><div class="analytics-icon" style="background:${s.c};color:${s.tc}">${s.i}</div></div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px" class="resp-2col">
+      <div class="glass card"><h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Engagement Map</h3><svg viewBox="0 0 600 180" style="width:100%;height:200px;overflow:visible"><defs><linearGradient id="ea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".2"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs><path d="M0 140 C100 110,150 70,200 100 C250 130,300 40,400 60 C500 80,550 30,600 15 L600 180 L0 180Z" fill="url(#ea)"/><path d="M0 140 C100 110,150 70,200 100 C250 130,300 40,400 60 C500 80,550 30,600 15" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      <div class="glass card" style="display:flex;flex-direction:column;justify-content:space-between"><h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Referrals</h3><div style="display:flex;flex-direction:column;gap:16px">${[{n:'GitHub',p:60,c:'#8b5cf6'},{n:'LinkedIn',p:24,c:'#3b82f6'},{n:'Direct',p:16,c:'#10b981'}].map(r=>`<div><div class="ref-head"><span>${r.n}</span><span>${r.p}%</span></div><div class="ref-bar"><div class="ref-fill" style="width:${r.p}%;background:${r.c}"></div></div></div>`).join('')}</div></div>
+    </div>
+  </div>`;
+}
+
+// ──── SETTINGS ────
+function pgSettings(){
+  const p=S.profile;const avatarHTML=p.photo?'<img src="'+p.photo+'" alt="" style="width:80px;height:80px;border-radius:16px;object-fit:cover"/>':'<div style="width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900">RS</div>';
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+    <h2 class="section-title">Settings</h2>
+    <div class="glass setting-group" style="border-radius:24px">
+      <div class="setting-title">${I.profile} Profile Photo & Details</div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div style="cursor:pointer;position:relative" onclick="triggerProfilePhoto()">
+          ${avatarHTML}
+          <div style="position:absolute;bottom:-4px;right:-4px;width:24px;height:24px;border-radius:8px;background:var(--violet);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)">${Ii.camera}</div>
+        </div>
+        <div><p style="font-size:13px;font-weight:600">${p.name}</p><p style="font-size:11px;color:var(--text3)">Click the photo to upload a new profile picture</p></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Display Name</label><input id="sName" type="text" value="${p.name}"/></div>
+        <div class="form-group"><label class="form-label">Professional Bio</label><input id="sBio" type="text" value="${p.bio}"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input id="sEmail" type="email" value="${p.email}"/></div>
+        <div class="form-group"><label class="form-label">Location</label><input id="sLoc" type="text" value="${p.location}"/></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input id="sPhone" type="text" value="${p.phone||'7249516679'}"/></div>
+      </div>
+      <button class="btn-primary" style="margin-top:16px" onclick="saveProfile()">${Ii.save} Save Changes</button>
+    </div>
+    <div class="glass setting-group" style="border-radius:24px">
+      <div class="setting-title">${Ii.database} Data Management</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px">All data is stored in your browser's localStorage. Reset will restore defaults.</p>
+      <button class="btn-ghost" style="color:var(--red)" onclick="if(confirm('Reset all data to defaults? This cannot be undone.')){localStorage.clear();location.reload()}">${Ii.reset} Reset All Data</button>
+    </div>
+  </div>`;
+}
+function saveProfile(){S.profile.name=document.getElementById('sName').value;S.profile.bio=document.getElementById('sBio').value;S.profile.email=document.getElementById('sEmail').value;S.profile.location=document.getElementById('sLoc').value;S.profile.phone=document.getElementById('sPhone').value;saveAll();renderSidebar();renderPage();showToast('Profile saved!')}
+
+// ═══════════════ DELETE ═══════════════
+function delItem(type,id){S[type]=S[type].filter(x=>x.id!==id);saveAll();renderSidebar();renderPage();showToast('Deleted','#ef4444')}
+
+// ═══════════════ MODAL ═══════════════
+let modalType='';let modalPhotoData='';
+function openModal(type, editId=null){
+  modalType=type;modalPhotoData='';
+  editingId=editId;
+  document.getElementById('modal').classList.add('show');
+  const t=document.getElementById('modalTitle');const f=document.getElementById('modalForm');
+  const inp=(id,label,ph,tp='text',req=true)=>`<div class="form-group"><label class="form-label">${label}</label><input id="${id}" type="${tp}" placeholder="${ph}" ${req?'required':''}></div>`;
+  const sel=(id,label,opts)=>`<div class="form-group"><label class="form-label">${label}</label><select id="${id}">${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+  const ta=(id,label,ph)=>`<div class="form-group"><label class="form-label">${label}</label><textarea id="${id}" rows="3" placeholder="${ph}" required></textarea></div>`;
+  let fields='';
+  if(type==='project'){
+    t.textContent='Add Project';
+    fields=`<div class="form-grid">${inp('fPt','Title','e.g. My App')}${sel('fPc','Category',['Frontend','Fullstack','Open Source'])}</div>${ta('fPd','Description','Brief summary...')}${inp('fPtk','Tech Stack (comma-separated)','React, Node.js')}${sel('fPs','Status',['Ongoing','Planned','Completed'])}<div class="form-grid">${inp('fPg','GitHub URL','https://...',false)}${inp('fPl','Live URL','https://...',false)}</div>`;
+  }else if(type==='skill'){
+    t.textContent=editId?'Edit Skill':'Add Skill';
+    fields=`${inp('fSn','Skill Name','e.g. React')}${sel('fSc','Category',['Frontend','Backend','Languages','Tools'])}${inp('fSl','Proficiency Level (0-100)','e.g. 75','number')}`;
+    if(editId){
+      const item=S.skills.find(s=>s.id===editId);
+      if(item){
+        setTimeout(()=>{
+          document.getElementById('fSn').value=item.name;
+          document.getElementById('fSc').value=item.cat;
+          document.getElementById('fSl').value=item.level;
+        },50);
+      }
+    }
+  }else if(type==='cert'){
+    t.textContent='Add Certification';
+    fields=`${inp('fCn','Certificate Name','e.g. AI in Action')}${inp('fCo','Issuing Organization','e.g. Forage')}${inp('fCd','Year','e.g. 2025')}<div class="form-group"><label class="form-label">Certificate Photo (optional)</label><div class="photo-drop" id="certDropZone"><input type="file" accept="image/*" onchange="handleModalCertPhoto(event)"/><div id="certDropContent" style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text3);font-size:11px;pointer-events:none">${Ii.upload}<span>Click or drop certificate image</span></div></div></div>`;
+  }else if(type==='achievement'){
+    t.textContent='Add Achievement';
+    fields=`${inp('fAt','Title','e.g. Hackathon Winner')}${sel('fAtp','Type',['Hackathon','Competition','Certification','Award'])}${ta('fAd','Description','Details...')}${inp('fAdate','Date / Year','e.g. 2025')}`;
+  }else if(type==='edu'){
+    t.textContent='Add Education Entry';
+    fields=`${inp('fEd','Degree / Grade','e.g. B.Tech (CSE)')}${inp('fEi','Institution','e.g. IIT Bombay')}${inp('fEp','Period','e.g. 2025 – 2029')}`;
+  }else if(type==='learning'){
+    t.textContent='Add Solved Task / Goal';
+    fields=`${inp('fLt','Task / Goal Title','e.g. Two Sum')}${sel('fLp','Platform',['LeetCode','HackerRank','GeeksforGeeks','Codeforces','Coursera','Other'])}${inp('fLto','Topic / Category','e.g. Arrays')}${inp('fLl','Solution URL','https://leetcode.com/...', 'text', false)}${inp('fLd','Date Completed','2026-06-27', 'date')}`;
+  }
+  f.innerHTML=fields+`<div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn-primary">Save Entry</button></div>`;
+}
+function handleModalCertPhoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    modalPhotoData=ev.target.result;
+    document.getElementById('certDropContent').innerHTML=`<img src="${modalPhotoData}" style="max-height:100px;border-radius:8px"/><span style="font-size:10px;color:var(--text3)">Photo selected ✓</span>`;
+  };
+  reader.readAsDataURL(file);
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');editingId=null;}
+function submitModal(e){
+  e.preventDefault();const id=Date.now();const v=i=>(document.getElementById(i)||{}).value||'';
+  if(modalType==='project'){
+    S.projects.unshift({id,title:v('fPt'),cat:v('fPc'),desc:v('fPd'),tech:v('fPtk').split(',').map(t=>t.trim()).filter(Boolean),gh:v('fPg')||'#',live:v('fPl')||'#',color:PROJ_COLORS[Math.floor(Math.random()*PROJ_COLORS.length)],status:v('fPs')||'Ongoing'});
+  }else if(modalType==='skill'){
+    if(editingId !== null){
+      const item=S.skills.find(s=>s.id===editingId);
+      if(item){
+        item.name=v('fSn');
+        item.cat=v('fSc');
+        item.level=Math.min(100,Math.max(0,parseInt(v('fSl'))||50));
+      }
+    } else {
+      S.skills.push({id,name:v('fSn'),cat:v('fSc'),level:Math.min(100,Math.max(0,parseInt(v('fSl'))||50))});
+    }
+  }else if(modalType==='cert'){
+    S.certs.unshift({id,name:v('fCn'),org:v('fCo'),date:v('fCd'),photo:modalPhotoData});
+  }else if(modalType==='achievement'){
+    S.achievements.unshift({id,title:v('fAt'),type:v('fAtp'),desc:v('fAd'),date:v('fAdate')});
+  }else if(modalType==='edu'){
+    S.education.unshift({id,degree:v('fEd'),inst:v('fEi'),period:v('fEp')});
+  }else if(modalType==='learning'){
+    S.learning.unshift({id,title:v('fLt'),platform:v('fLp'),topic:v('fLto'),link:v('fLl')||'#',date:v('fLd')});
+  }
+  saveAll();closeModal();renderSidebar();renderPage();showToast(editingId?'Updated successfully!':'Added successfully!');
+}
+
+// ═══════════════ INIT ═══════════════
+(function(){initTheme();loadAll();renderSidebar();renderPage()})();
+</script>
+</body>
+</html>
